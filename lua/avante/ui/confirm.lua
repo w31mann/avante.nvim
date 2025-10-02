@@ -38,7 +38,10 @@ function M:open()
   local message = self.message
   local callback = self.callback
 
-  local win_width = 60
+  local container_winid = self._container_winid
+  local container_width = vim.api.nvim_win_get_width(container_winid)
+  local container_height = vim.api.nvim_win_get_height(container_winid)
+  local win_width = math.max(1, container_width - 4) -- 2 columns padding on each side
 
   local focus_index = 3 -- 1 = Yes, 2 = All Yes, 3 = No
 
@@ -97,17 +100,14 @@ function M:open()
 
   local button_row = buttons_line_num + 1
 
-  local container_winid = self._container_winid
-  local container_width = vim.api.nvim_win_get_width(container_winid)
-
   local popup = Popup({
     relative = {
       type = "win",
       winid = container_winid,
     },
     position = {
-      row = vim.o.lines - win_height,
-      col = math.floor((container_width - win_width) / 2),
+      row = container_height - win_height - 2, -- 2 rows distance to the bottom
+      col = 2, -- 2 columns padding from left
     },
     size = { width = win_width, height = win_height },
     enter = self._focus ~= false,
@@ -115,7 +115,7 @@ function M:open()
     border = {
       padding = { 0, 1 },
       text = { top = NuiText(" Confirmation ", Highlights.CONFIRM_TITLE) },
-      style = { " ", " ", " ", " ", " ", " ", " ", " " },
+      style = vim.opt.winborder:get(),
     },
     buf_options = {
       filetype = "AvanteConfirm",
@@ -127,7 +127,7 @@ function M:open()
       winfixbuf = true,
       cursorline = false,
       winblend = 5,
-      winhighlight = "NormalFloat:Normal,FloatBorder:Comment",
+      winhighlight = "NormalFloat:Normal,FloatBorder:Normal",
     },
   })
 
